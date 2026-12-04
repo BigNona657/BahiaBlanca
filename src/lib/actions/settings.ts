@@ -498,6 +498,51 @@ export async function saveImperdibles(
   }
 }
 
+// ─── Store Hours ─────────────────────────────────────────────────────────────
+
+export type DaySchedule = {
+  open: boolean;
+  ranges: { from: string; to: string }[]; // "HH:MM"
+};
+
+// 0=Dom, 1=Lun, ..., 6=Sáb
+export type StoreHoursConfig = DaySchedule[];
+
+const DEFAULT_STORE_HOURS: StoreHoursConfig = [
+  { open: false, ranges: [] },                                              // Dom
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Lun
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Mar
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Mié
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Jue
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Vie
+  { open: true,  ranges: [{ from: "10:00", to: "14:30" }, { from: "19:00", to: "23:30" }] }, // Sáb
+];
+
+export async function getStoreHours(): Promise<StoreHoursConfig> {
+  const rows = await sql`SELECT value FROM app_settings WHERE key = 'store_hours' LIMIT 1`;
+  if (!rows.length) return DEFAULT_STORE_HOURS;
+  try { return JSON.parse(rows[0].value as string); } catch { return DEFAULT_STORE_HOURS; }
+}
+
+export async function saveStoreHours(
+  config: StoreHoursConfig
+): Promise<{ success: boolean; error?: string }> {
+  const session = await getServerSession(authOptions);
+  if (session?.user?.role !== "ADMIN") return { success: false, error: "No autorizado." };
+  try {
+    const value = JSON.stringify(config);
+    await sql`
+      INSERT INTO app_settings (key, value) VALUES ('store_hours', ${value})
+      ON CONFLICT (key) DO UPDATE SET value = ${value}
+    `;
+    revalidatePath("/");
+    revalidatePath("/admin/settings");
+    return { success: true };
+  } catch {
+    return { success: false, error: "No se pudo guardar los horarios." };
+  }
+}
+
 // ─── Delivery config ────────────────────────────────────────────────────────
 
 import { type DeliveryConfig, DEFAULT_DELIVERY_CONFIG } from "@/lib/delivery";

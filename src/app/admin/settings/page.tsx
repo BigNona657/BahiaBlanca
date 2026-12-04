@@ -1,4 +1,4 @@
-import { getAppSettings, getIceCreamFlavors, getIceCreamPotes, getDailyMenus, getImperdibles, getPizzaFlavors, getEmpanadasFlavors, getMilanesaSettings, getDeliveryConfig } from "@/lib/actions/settings";
+import { getAppSettings, getIceCreamFlavors, getIceCreamPotes, getDailyMenus, getImperdibles, getPizzaFlavors, getEmpanadasFlavors, getMilanesaSettings, getDeliveryConfig, getStoreHours } from "@/lib/actions/settings";
 import SettingsForm from "@/components/admin/SettingsForm";
 import IceCreamFlavorsForm from "@/components/admin/IceCreamFlavorsForm";
 import IceCreamPotesForm from "@/components/admin/IceCreamPotesForm";
@@ -8,11 +8,12 @@ import PizzaFlavorsForm from "@/components/admin/PizzaFlavorsForm";
 import EmpanadasFlavorsForm from "@/components/admin/EmpanadasFlavorsForm";
 import MilanesaSettingsForm from "@/components/admin/MilanesaSettingsForm";
 import DeliverySettingsForm from "@/components/admin/DeliverySettingsForm";
+import StoreHoursForm from "@/components/admin/StoreHoursForm";
 
 export const revalidate = 0;
 
 export default async function AdminSettingsPage() {
-  const [settings, flavors, potes, dailyMenus, imperdibles, pizzaFlavors, empanadasFlavors, milanesaSettings, deliveryConfig] = await Promise.all([
+  const [settings, flavors, potes, dailyMenus, imperdibles, pizzaFlavors, empanadasFlavors, milanesaSettings, deliveryConfig, storeHours] = await Promise.all([
     getAppSettings(),
     getIceCreamFlavors(),
     getIceCreamPotes(),
@@ -22,6 +23,7 @@ export default async function AdminSettingsPage() {
     getEmpanadasFlavors(),
     getMilanesaSettings(),
     getDeliveryConfig(),
+    getStoreHours(),
   ]);
 
   return (
@@ -33,6 +35,12 @@ export default async function AdminSettingsPage() {
 
       <div className="bg-white rounded-2xl shadow-sm p-5">
         <SettingsForm initial={settings} />
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm p-5">
+        <h2 className="text-base font-bold text-gray-700 mb-1">Horarios de atención 🕐</h2>
+        <p className="text-xs text-gray-400 mb-4">Configurá los días y franjas horarias en que el local acepta pedidos.</p>
+        <StoreHoursForm initial={storeHours} />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm p-5">

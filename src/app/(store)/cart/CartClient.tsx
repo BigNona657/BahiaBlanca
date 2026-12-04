@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext";
 import CartItemRow from "@/components/store/CartItemRow";
 import { createOrder, type CheckoutFormData } from "@/lib/actions/orders";
 import type { TartaFlavor, EmpanadasFlavor } from "@/lib/actions/settings";
-import { isStoreOpen, STORE_HOURS } from "@/lib/storeHours";
+
 
 const ALIAS = "big-nona";
 const TAKEAWAY_ADDRESS = "Fatone 657";
@@ -43,6 +43,7 @@ export default function CartClient({ tartaFlavors, empanadasFlavors }: { tartaFl
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [storeOpen, setStoreOpen] = useState(true);
+  const [storeHoursLabel, setStoreHoursLabel] = useState("");
   const [delivery, setDelivery] = useState<DeliveryState>({ status: "idle" });
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const coordsRef = useRef<{ lat: number; lng: number } | null>(null);
@@ -50,7 +51,13 @@ export default function CartClient({ tartaFlavors, empanadasFlavors }: { tartaFl
   const [showPredictions, setShowPredictions] = useState(false);
   const placesDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setMounted(true); setStoreOpen(isStoreOpen()); }, []);
+  useEffect(() => {
+    setMounted(true);
+    fetch("/api/store-hours", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(({ open, label }) => { setStoreOpen(open); setStoreHoursLabel(label); })
+      .catch(() => {});
+  }, []);
 
   const isDelivery = form.deliveryType === "DELIVERY";
 
@@ -291,7 +298,7 @@ export default function CartClient({ tartaFlavors, empanadasFlavors }: { tartaFl
                 <p className="text-2xl mb-1">🔒</p>
                 <p className="text-sm font-bold text-red-700">El local está cerrado</p>
                 <p className="text-xs text-red-500 mt-1">Podrás hacer tu pedido durante el horario de atención:</p>
-                <p className="text-xs font-semibold text-red-700 mt-1">{STORE_HOURS}</p>
+                <p className="text-xs font-semibold text-red-700 mt-1">{storeHoursLabel}</p>
               </div>
             )}
 
