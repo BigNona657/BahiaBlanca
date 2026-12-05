@@ -12,6 +12,7 @@ export async function GET(
   const { type, id } = await params;
 
   let imageData: string | null = null;
+  let isDailyMenu = false;
 
   try {
     if (type === "product") {
@@ -21,12 +22,11 @@ export async function GET(
       const rows = await sql`SELECT image_data FROM categories WHERE id = ${parseInt(id)} LIMIT 1`;
       imageData = rows[0]?.image_data as string | null;
     } else if (type === "setting") {
-      // id puede ser "logo_data", "daily_menu" o "imperdibles_idx_0"
       const [key, indexStr] = id.split("_idx_");
+      isDailyMenu = key === "daily_menus";
       const rows = await sql`SELECT value FROM app_settings WHERE key = ${key} LIMIT 1`;
       if (rows[0]?.value) {
         const raw = rows[0].value as string;
-        // logo_data y similares son base64 directo, no JSON
         if (raw.startsWith("data:")) {
           imageData = raw;
         } else {
@@ -59,7 +59,10 @@ export async function GET(
   return new NextResponse(buffer, {
     headers: {
       "Content-Type": mime,
-      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      // daily_menus cambia cada día — no cachear en browser
+      "Cache-Control": isDailyMenu
+        ? "no-store"
+        : "public, max-age=86400, stale-while-revalidate=604800",
     },
   });
 }

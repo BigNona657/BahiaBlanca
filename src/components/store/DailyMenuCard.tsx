@@ -12,8 +12,7 @@ const DAILY_PRODUCT_ID = -1;
 export default function DailyMenuCard({ menu }: { menu: DailyMenu }) {
   const [qty, setQty] = useState(1);
   const isAgotado = menu.stock !== undefined && menu.stock <= 0;
-  const today = new Date().getDay();
-  const imageSrc = menu.image_data || `/api/image/setting/daily_menus_idx_${today}`;
+  const imageSrc = `/api/image/setting/daily_menus_idx_${menu.day ?? new Date().getDay()}`;
   const [modalOpen, setModalOpen] = useState(false);
   const { addToCart, items } = useCart();
   const { data: session } = useSession();
