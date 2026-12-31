@@ -132,25 +132,20 @@ export async function GET(req: Request) {
       const geoData = await geoRes.json();
       const firstResult = geoData.results?.[0];
 
-      const validTypes = ["street_address", "premise", "subpremise", "route", "intersection"];
-      const isSpecificAddress = firstResult?.types?.some((t: string) => validTypes.includes(t));
-
       console.log(
         "[delivery-cost] Geocode status:", geoData.status,
         "| types:", firstResult?.types ?? "none",
-        "| isSpecific:", isSpecificAddress,
         "| location:", firstResult?.geometry?.location ?? "none",
         "| dir:", sanitizeForLog(normalizedAddress)
       );
 
-      if (geoData.status === "OK" && firstResult?.geometry?.location && isSpecificAddress) {
+      if (geoData.status === "OK" && firstResult?.geometry?.location) {
         resolvedLat = firstResult.geometry.location.lat;
         resolvedLng = firstResult.geometry.location.lng;
       } else {
         console.warn(
-          "[delivery-cost] Geocode sin dirección específica:",
+          "[delivery-cost] Geocode fallido:",
           geoData.status,
-          "| types:", firstResult?.types,
           "| msg:", geoData.error_message || "N/A"
         );
       }

@@ -147,10 +147,14 @@ export default function CartClient({ tartaFlavors, empanadasFlavors }: { tartaFl
       const res = await fetch(`/api/places/details?place_id=${encodeURIComponent(placeId)}`);
       const data = await res.json();
       if (res.ok && data.lat && data.lng) {
-        coordsRef.current = { lat: data.lat, lng: data.lng };
+        const coords = { lat: data.lat, lng: data.lng };
+        coordsRef.current = coords;
+        const finalAddress = data.formatted_address || description;
         if (data.formatted_address) {
-          setForm((prev) => ({ ...prev, address: data.formatted_address }));
+          setForm((prev) => ({ ...prev, address: finalAddress }));
         }
+        // Calcular con coords ya resueltas, sin esperar al useEffect
+        calculateDelivery(finalAddress, totalPrice, coords);
       }
     } catch {}
   }
